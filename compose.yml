@@ -14,6 +14,8 @@ services:
           condition: service_healthy
     ports:
       - "8000:8000"
+    networks:
+      - devops-practice
     
   postgres:
     image: postgres:alpine
@@ -30,6 +32,19 @@ services:
       POSTGRES_DB: postgres
     volumes:
       - postgres_data:/var/lib/postgresql
+    networks: 
+      - devops-practice
   
 volumes:
   postgres_data:
+
+networks:
+  devops-practice:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 10.0.0.0/24
+          ip_range: 10.0.0.0/24
+          gateway: 10.0.0.1
+

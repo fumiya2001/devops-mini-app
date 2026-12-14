@@ -21,6 +21,7 @@ resource "aws_instance" "web" {
     #key_name = "aws-service"
     tags = {
         Name = "devops-mini-app"
+        Project = "devops-mini-app"
     }
 }
 

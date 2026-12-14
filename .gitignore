@@ -1,1 +1,13 @@
-terraform.tfvars
+terraform/aws/terraform.tfvars
+terraform/aws/.terraform
+terraform/aws/*tfstate
+terraform/aws/*.tfstate.*
+.terraform.lock.hcl
+terraform/.terraform
+
+terraform/aws-k8s/terraform.tfvars
+terraform/aws-k8s/.terraform
+terraform/aws-k8s/*tfstate
+terraform/aws-k8s/*.tfstate.*
+
+.env
