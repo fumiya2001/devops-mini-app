@@ -12,75 +12,27 @@ data "aws_ami" "ubuntu" {
     }
 }
 
-resource "aws_instance" "web" {
+
+resource "aws_instance" "web_server" {
     ami = data.aws_ami.ubuntu.id
     instance_type = "t3.micro"
+    subnet_id = aws_subnet.public_subnet.id
     vpc_security_group_ids = [aws_security_group.web_sg.id]
-    iam_instance_profile = aws_iam_instance_profile.devops-mini-app.name
-
-    #key_name = "aws-service"
+    
+    key_name = "aws-service"
     tags = {
-        Name = "devops-mini-app"
-        Project = "devops-mini-app"
+        Name = "devops-mini-app-web-server"
     }
 }
 
-resource "aws_iam_instance_profile" "devops-mini-app" {
-  name = "devops-mini-app"
-  role = aws_iam_role.role.name
-}
+resource "aws_instance" "db_server" {
+    ami = data.aws_ami.ubuntu.id
+    instance_type = "t3.micro"
+    subnet_id = aws_subnet.private_subnet.id
+    vpc_security_group_ids = [aws_security_group.db_sg.id]
 
-data "aws_iam_policy_document" "assume_role" {
-  statement {
-    effect = "Allow"
-
-    principals {
-      type        = "Service"
-      identifiers = ["ec2.amazonaws.com"]
-    }
-
-    actions = ["sts:AssumeRole"]
-  }
-}
-
-resource "aws_iam_role" "role" {
-  name               = "devops-mini-app-role"
-  path               = "/"
-  assume_role_policy = data.aws_iam_policy_document.assume_role.json
-}
-
-resource "aws_iam_role_policy_attachment" "devops-mini-app-attach" {
-    role = aws_iam_role.role.name
-    policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
-}
-
-#resource "aws_eip" "web_eip"{
-#    domain = "vpc"
-#}
-
-#resource "aws_eip_association" "web_eip_assoc" {
-#    instance_id   = aws_instance.web.id
-#    allocation_id = aws_eip.web_eip.id
-#}
-resource "aws_security_group" "web_sg" {
-    name = "web_sg"
-    ingress {
-        from_port = 8000
-        to_port = 8000
-        protocol = "tcp"
-        cidr_blocks = ["0.0.0.0/0"]
-    }
-#    ingress {
-#        from_port = 22
-#        to_port = 22
-#        protocol = "tcp"
-#        cidr_blocks = ["0.0.0.0/0"] # insecure, but for demo purposes
-#    }
-    egress {
-        from_port = 0
-        to_port = 0
-        protocol = "-1"
-        cidr_blocks = ["0.0.0.0/0"]
+    key_name = "aws-service"
+    tags = {
+        Name = "devops-mini-app-db-server"
     }
 }
-
