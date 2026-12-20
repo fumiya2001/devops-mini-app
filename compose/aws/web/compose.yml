@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB_HOST: ${DB_HOST}
+
+
+  frontend:
+      image: nginx:alpine
+      restart: always
+      ports:
+        - "80:80"
+      volumes:
+        - ../../../nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+        - ../../../frontend:/usr/share/nginx/html:ro
+      depends_on:
+        - api
