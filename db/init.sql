@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS persons(
+CREATE TABLE IF NOT EXISTS person(
     person_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
     sex CHAR(1) NOT NULL CHECK (sex IN ('M', 'F')),
@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS persons(
 );
 
 
-INSERT INTO persons (name, sex, age) VALUES
+INSERT INTO person (name, sex, age) VALUES
 ('Alice', 'F', 30),
 ('Bob', 'M', 25),
 ('Charlie', 'M', 35),
