@@ -11,3 +11,6 @@ terraform/aws-k8s/*tfstate
 terraform/aws-k8s/*.tfstate.*
 
 .env
+
+.pytest_cache
+.ruff_cache

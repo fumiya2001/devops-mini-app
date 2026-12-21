@@ -6,24 +6,46 @@ on:
   pull_request:
     branches: [ main ]
 
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      DB_USER: test
+      DB_PASSWORD: test
+      DB_NAME: test
+      DB_HOST: localhost
+
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: test
   
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
       
-      - name: Build Docker Compose
-        run: docker compose up -d --build
-
-      - name: Check API health
+      - name: Set up Python environment
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      
+      - name: Lint Python code
         run: |
-           for i in {1..5}; do
-             curl http://localhost:8000/health && exit 0
-             sleep 3
-           done
-           exit 1
+          ruff check app/ test/
 
-      - name: Check database Connection
-        run: curl http://localhost:8000/db
+      - name: Build Docker Compose for test
+        run: docker compose -f compose/test/compose.yml up -d --wait
+
+      
+      - name: Run tests
+        run: |
+          python -m pytest test/ -v
+
+      - name: Clear test environment
+        if: always()
+        run: docker compose -f compose/test/compose.yml down -v
+        

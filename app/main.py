@@ -1,15 +1,17 @@
-from fastapi import FastAPI
 import os
-import psycopg2
-from pydantic import BaseModel
 from typing import Literal
- 
+
+import psycopg2
+from fastapi import FastAPI
+from pydantic import BaseModel
+
 app = FastAPI()
 
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_NAME = os.getenv("DB_NAME", "devopsdb")
-DB_USER = os.getenv("DB_USER", "devops")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "devopspass")
+DB_HOST = os.getenv("DB_HOST")
+DB_NAME = os.getenv("DB_NAME")
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+DB_PORT = os.getenv("DB_PORT")
 
 
 @app.get("/")
@@ -28,6 +30,7 @@ def check_db():
         host=DB_HOST,
         dbname=DB_NAME,
         user=DB_USER,
+        port=DB_PORT,
         password=DB_PASSWORD,
     )
     cur = conn.cursor()
@@ -44,6 +47,7 @@ def get_persons():
         host=DB_HOST,
         dbname=DB_NAME,
         user=DB_USER,
+        port=DB_PORT,
         password=DB_PASSWORD,
     )
     cur = conn.cursor()
@@ -52,7 +56,7 @@ def get_persons():
     cur.close()
     conn.close()
 
-    return {"persons": result}
+    return {"person": result}
 
 class Person(BaseModel):
     person_id: int
@@ -66,6 +70,7 @@ def add_person(person: Person):
         host=DB_HOST,
         dbname=DB_NAME,
         user=DB_USER,
+        port=DB_PORT,
         password=DB_PASSWORD,
     )
     cur = conn.cursor()
