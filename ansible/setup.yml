@@ -1,42 +1,100 @@
 ---
-- name: Configure devops-server
-  hosts: devops-server
-  become: yes
-
+- name: check connection with web
+  hosts: web
+  gather_facts: false
   tasks:
-    - name: Update apt packages
+    - name: ping the web server
+      ansible.builtin.ping:
+
+- name: check connection with db
+  hosts: db
+  gather_facts: false
+  tasks:
+    - name: ping the db server
+      ansible.builtin.ping:
+
+
+- name: Configure the server
+  hosts: all
+  become: true
+  tasks:
+    - name: update apt cache
       ansible.builtin.apt:
         update_cache: yes
-      
-    - name: Install Docker and Docker Compose
+        cache_valid_time: 3600
+   
+    - name: install required packages
       ansible.builtin.apt:
         name:
           - docker.io
-          - docker-compose-v2
+          - docker-compose
           - git
         state: present
-      
-    - name: Start Docker
+    
+    - name: start docker service
       ansible.builtin.service:
         name: docker
         state: started
-        enabled: yes
-    
-    - name: Add Ubuntu user to docker group
+        enabled: true
+
+    - name: add ubuntu user to docker group
       ansible.builtin.user:
         name: ubuntu
         groups: docker
         append: yes
 
-    - name: Clone the repository
+- name: Set up for the db server
+  hosts: db
+  become: true
+  vars_files:
+    - vars/vault.yml
+  tasks:
+    - name: clone the repository
+      ansible.builtin.git:
+        repo: 'https://github.com/fumiya2001/devops-mini-app.git'
+        dest: /home/ubuntu/devops-mini-app
+        single_branch: yes
+        version: main
+    - name: set up environment variables
+      ansible.builtin.template:
+        src: app.env.j2
+        dest: /home/ubuntu/devops-mini-app/compose/aws/db/.env
+        mode: '0644'
+    - name: run docker-compose
+      ansible.builtin.command:
+        cmd: docker-compose up -d --build
+        chdir: /home/ubuntu/devops-mini-app/compose/aws/db
+
+
+- name: Set up for the web server
+  hosts: web
+  become: true
+  vars_files:
+    - vars/vault.yml
+  tasks:
+    - name: clone the repository
       ansible.builtin.git:
         repo: 'https://github.com/fumiya2001/devops-mini-app.git'
         dest: /home/ubuntu/devops-mini-app
         single_branch: yes
         version: main
     
-    - name: Run Docker Compose to start the application
+    - name: set up environment variables
+      ansible.builtin.template:
+        src: app.env.j2
+        dest: /home/ubuntu/devops-mini-app/compose/aws/web/.env
+        mode: '0644'
+    
+    - name: wait for db server to be ready
+      ansible.builtin.wait_for:
+        host: "{{ db_private_ip }}"
+        port: 5432
+        delay: 10
+        timeout: 300
+        state: started
+    
+    - name: run docker-compose
       ansible.builtin.command:
-        cmd: docker compose up -d --build
-        chdir: /home/ubuntu/devops-mini-app
-      
+        cmd: docker-compose up -d --build
+        chdir: /home/ubuntu/devops-mini-app/compose/aws/web
+

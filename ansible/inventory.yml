@@ -1,8 +1,21 @@
 all:
-  hosts:
-    devops-server:
-      ansible_host: "{{ec2_instance_id}}"
-      ansible_connection: amazon.aws.aws_ssm
-      ansible_aws_ssm_region: us-east-1
-      ansible_aws_ssm_bucket_name: "{{ansible_ssm_bucket}}"
-      ansible_python_interpreter: /usr/bin/python3
+  children:
+    web:
+      hosts:
+        web_server:
+          ansible_host: "{{ web_public_ip }}"
+
+    db:
+      hosts:
+        db_server:
+          ansible_host: "{{ db_private_ip }}"
+      vars:
+        ansible_ssh_common_args: >-
+          -o StrictHostKeyChecking=accept-new
+          -o ProxyJump=ubuntu@{{ web_public_ip }}
+
+  vars:
+    ansible_user: ubuntu
+    ansible_ssh_private_key_file: ~/.ssh/aws-service.pem
+    ansible_python_interpreter: /usr/bin/python3
+    ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
