@@ -21,7 +21,7 @@ def root():
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    return {"status": "chaging the statement to check if new veerion of docker image is pushed to ECR"}
 
 
 @app.get("/db")
