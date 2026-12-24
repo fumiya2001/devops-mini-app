@@ -27,9 +27,35 @@
       ansible.builtin.apt:
         name:
           - docker.io
-          - docker-compose
+          - docker-compose-v2
           - git
+          - curl
+          - unzip
         state: present
+    
+    - name: download aws cli
+      ansible.builtin.get_url:
+        url: https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip
+        dest: /tmp/awscliv2.zip
+
+    - name: unzip aws cli
+      ansible.builtin.unarchive:
+        src: /tmp/awscliv2.zip
+        dest: /tmp/
+        remote_src: true
+
+    - name: install aws cli
+      ansible.builtin.command:
+        cmd: /tmp/aws/install
+        creates: /usr/local/bin/aws
+
+    - name: verify aws cli installation
+      ansible.builtin.command: /usr/local/bin/aws --version
+      changed_when: false
+    
+    - name: verify aws identity
+      ansible.builtin.command: aws sts get-caller-identity
+      changed_when: false
     
     - name: start docker service
       ansible.builtin.service:
@@ -60,9 +86,9 @@
         src: app.env.j2
         dest: /home/ubuntu/devops-mini-app/compose/aws/db/.env
         mode: '0644'
-    - name: run docker-compose
+    - name: run docker compose
       ansible.builtin.command:
-        cmd: docker-compose up -d --build
+        cmd: docker compose up -d --build
         chdir: /home/ubuntu/devops-mini-app/compose/aws/db
 
 
@@ -72,6 +98,10 @@
   vars_files:
     - vars/vault.yml
   tasks:
+    - name: login to aws ecr
+      ansible.builtin.shell: |
+        aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin "{{ ECR_REGISTRY }}"
+    
     - name: clone the repository
       ansible.builtin.git:
         repo: 'https://github.com/fumiya2001/devops-mini-app.git'
@@ -93,8 +123,13 @@
         timeout: 300
         state: started
     
+    - name: pull the latest docker image from ECR
+      ansible.builtin.command:
+        cmd: docker compose pull
+        chdir: /home/ubuntu/devops-mini-app/compose/aws/web
+
     - name: run docker-compose
       ansible.builtin.command:
-        cmd: docker-compose up -d --build
+        cmd: docker compose up -d --no-build
         chdir: /home/ubuntu/devops-mini-app/compose/aws/web
 

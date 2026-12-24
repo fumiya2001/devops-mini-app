@@ -10,7 +10,14 @@ terraform/aws-k8s/.terraform
 terraform/aws-k8s/*tfstate
 terraform/aws-k8s/*.tfstate.*
 
+terraform/ecr/terraform.tfvars
+terraform/ecr/.terraform
+terraform/ecr/*tfstate
+terraform/ecr/*.tfstate.*
+
+__pycache__
 .env
 
 .pytest_cache
 .ruff_cache
+.DS_Store
