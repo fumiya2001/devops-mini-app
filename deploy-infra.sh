@@ -12,5 +12,11 @@ terraform -chdir=terraform/aws apply -auto-approve -input=false
 
 web_instance_ip=$(terraform -chdir=terraform/aws output -raw web_instance_ip)
 db_instance_ip=$(terraform -chdir=terraform/aws output -raw db_instance_ip)
+ECR_URL=$(terraform -chdir=terraform/ecr output -raw devops_ecr_repository_url)
+ECR_REGISTRY=${ECR_URL%/*}
+
+IMAGE_TAG="6be6203e3d02bd7acd632818e74138ca2db45498"
+
+API_IMAGE="$ECR_URL:$IMAGE_TAG"
 # run ansible
-ansible-playbook -i ansible/inventory.yml ansible/setup.yml --extra-vars "web_public_ip=$web_instance_ip db_private_ip=$db_instance_ip" --ask-vault-pass
+ansible-playbook -i ansible/inventory.yml ansible/setup.yml --extra-vars "web_public_ip=$web_instance_ip db_private_ip=$db_instance_ip API_IMAGE=$API_IMAGE ECR_REGISTRY=$ECR_REGISTRY" --ask-vault-pass
