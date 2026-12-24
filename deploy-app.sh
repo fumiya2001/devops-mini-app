@@ -14,7 +14,7 @@ cd compose/aws/web
 
 aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin "${ECR_REGISTRY}"
 
-sed -i "s|^API_IMAGE=.*|API_IMAGE=${API_IMAGE}|" .env
+sed -i "s|^API_IMAGE[[:space:]]*=.*|API_IMAGE=${API_IMAGE}|" .env
 
-docker-compose pull
-docker-compose up -d --no-build
+docker compose pull api
+docker compose up -d --no-build --no-deps api
